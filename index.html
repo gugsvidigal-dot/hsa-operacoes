@@ -17,14 +17,23 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-html[data-theme="light"]{filter:invert(1) hue-rotate(180deg)}
-html[data-theme="light"] img,html[data-theme="light"] .no-invert{filter:invert(1) hue-rotate(180deg)}
 :root{
   --bg:#0F1117;--surf:#1a1d27;--surf2:#22263a;--border:#2d3250;
   --sticky-bg1:#1a1d27;--sticky-bg2:#22263a;
   --text:#e8eaf0;--muted:#6b7280;--accent:#1a6b3a;--accent2:#2a9d5c;
   --green:#34C77B;--red:#F05252;--yellow:#F0B429;--blue:#5B8DEF;
   --in:#1a3a6b;--out:#6b1a1a;--cafe:#1a4a2a;--cafeout:#4a2a6b;
+  --ov:255,255,255; --bg-solid:#0F1117; --c-extra:#5eead4; --c-obs:#f87171;
+  --c-in:rgba(26,58,107,.6);--c-out:rgba(107,26,26,.5);--c-cafe:rgba(26,74,42,.5);--c-cafeout:rgba(74,42,107,.5);
+}
+html[data-theme="light"]{
+  --bg:#F4F2EC;--surf:#FFFFFF;--surf2:#F1EEE6;--border:#DDD8CB;
+  --sticky-bg1:#FFFFFF;--sticky-bg2:#F1EEE6;
+  --text:#1F2A22;--muted:#5F655C;--accent:#1a6b3a;--accent2:#1f7f49;
+  --green:#1E9D5B;--red:#D93636;--yellow:#B7791F;--blue:#2F6FDE;
+  --ov:0,0,0; --bg-solid:#F4F2EC; --c-extra:#0F766E; --c-obs:#C53030;
+  --c-in:rgba(91,141,239,.20);--c-out:rgba(240,82,82,.16);--c-cafe:rgba(52,199,123,.20);--c-cafeout:rgba(167,139,250,.22);
+  color-scheme:light;
 }
 body{background:var(--bg);color:var(--text);font-family:'Segoe UI',sans-serif;font-size:13px;min-height:100vh}
 
@@ -67,9 +76,9 @@ table.grade{border-collapse:collapse;min-width:100%;border-spacing:0}
 table.grade th{background:var(--surf);border:1px solid var(--border);padding:6px 8px;font-size:11px;font-weight:600;color:var(--muted);white-space:nowrap}
 table.grade th.dia-hoje{background:rgba(52,199,123,.15);color:var(--green)}
 table.grade th.dia-col{min-width:150px;text-align:center}
-table.grade th.chale-col{min-width:60px;max-width:60px;text-align:left;position:sticky;left:0;background:#1a1d27;z-index:20;box-shadow:6px 0 10px #0F1117;will-change:transform;transform:translateZ(0)}
+table.grade th.chale-col{min-width:60px;max-width:60px;text-align:left;position:sticky;left:0;background:var(--surf);z-index:20;box-shadow:6px 0 10px var(--bg-solid);will-change:transform;transform:translateZ(0)}
 table.grade td{border:1px solid var(--border);vertical-align:top;padding:0}
-table.grade td.chale-name{padding:4px 7px;font-weight:700;font-size:10px;background:#22263a;position:sticky;left:0;z-index:10;white-space:nowrap;box-shadow:6px 0 10px #0F1117;min-width:85px;max-width:85px;overflow:hidden;text-overflow:ellipsis;will-change:transform;transform:translateZ(0)}
+table.grade td.chale-name{padding:4px 7px;font-weight:700;font-size:10px;background:var(--surf2);position:sticky;left:0;z-index:10;white-space:nowrap;box-shadow:6px 0 10px var(--bg-solid);min-width:85px;max-width:85px;overflow:hidden;text-overflow:ellipsis;will-change:transform;transform:translateZ(0)}
 table.grade td.dia-cell{padding:0;min-width:130px;vertical-align:top}
 table.grade td.dia-cell.vazio{background:var(--bg)}
 table.grade td.dia-cell.hoje{background:rgba(52,199,123,.04)}
@@ -78,10 +87,10 @@ table.grade td.dia-cell.hoje{background:rgba(52,199,123,.04)}
 .res-cell{padding:5px 7px;border-bottom:1px solid var(--border);cursor:pointer;transition:opacity .15s}
 .res-cell:last-child{border-bottom:none}
 .res-cell:hover{opacity:.85}
-.res-cell.tipo-in{background:rgba(26,58,107,.6);border-left:3px solid #5B8DEF}
-.res-cell.tipo-out{background:rgba(107,26,26,.5);border-left:3px solid var(--red)}
-.res-cell.tipo-cafe{background:rgba(26,74,42,.5);border-left:3px solid var(--green)}
-.res-cell.tipo-cafeout{background:rgba(74,42,107,.5);border-left:3px solid #a78bfa}
+.res-cell.tipo-in{background:var(--c-in);border-left:3px solid #5B8DEF}
+.res-cell.tipo-out{background:var(--c-out);border-left:3px solid var(--red)}
+.res-cell.tipo-cafe{background:var(--c-cafe);border-left:3px solid var(--green)}
+.res-cell.tipo-cafeout{background:var(--c-cafeout);border-left:3px solid #a78bfa}
 .res-cell .rc-tipo{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px}
 .res-cell .rc-nome{font-size:11px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px}
 .res-cell .rc-info{font-size:10px;color:var(--muted);display:flex;flex-wrap:wrap;gap:3px;margin-top:2px}
@@ -244,16 +253,16 @@ table.gtbl th:first-child::after {
 /* Tabela gastos */
 table.gtbl{width:100%;border-collapse:collapse;font-size:11px}
 table.gtbl th{background:var(--surf2);border:1px solid var(--border);padding:6px 8px;color:var(--muted);font-weight:600;white-space:nowrap;text-align:right}
-table.gtbl th:first-child{text-align:left;position:sticky;left:0;z-index:30;background:#22263a;min-width:130px;max-width:130px;box-shadow:6px 0 10px #0F1117;will-change:transform;transform:translateZ(0)}
-table.gtbl th:nth-child(2){text-align:left;position:sticky;left:130px;z-index:30;background:#22263a;min-width:65px;max-width:65px;box-shadow:6px 0 10px #0F1117;will-change:transform;transform:translateZ(0)}
+table.gtbl th:first-child{text-align:left;position:sticky;left:0;z-index:30;background:var(--surf2);min-width:130px;max-width:130px;box-shadow:6px 0 10px var(--bg-solid);will-change:transform;transform:translateZ(0)}
+table.gtbl th:nth-child(2){text-align:left;position:sticky;left:130px;z-index:30;background:var(--surf2);min-width:65px;max-width:65px;box-shadow:6px 0 10px var(--bg-solid);will-change:transform;transform:translateZ(0)}
 table.gtbl td{border:1px solid var(--border);padding:5px 8px;text-align:right;white-space:nowrap}
-table.gtbl td:first-child{text-align:left;position:sticky;left:0;z-index:25;background:#1a1d27;min-width:130px;max-width:130px;overflow:hidden;text-overflow:ellipsis;box-shadow:6px 0 10px #0F1117;will-change:transform;transform:translateZ(0)}
-table.gtbl td:nth-child(2){text-align:left;position:sticky;left:130px;z-index:25;background:#1a1d27;min-width:65px;max-width:65px;box-shadow:6px 0 10px #0F1117;will-change:transform;transform:translateZ(0)}
-table.gtbl tr.total-row td:first-child{background:#22263a}
-table.gtbl tr.total-row td:nth-child(2){background:#22263a}
+table.gtbl td:first-child{text-align:left;position:sticky;left:0;z-index:25;background:var(--surf);min-width:130px;max-width:130px;overflow:hidden;text-overflow:ellipsis;box-shadow:6px 0 10px var(--bg-solid);will-change:transform;transform:translateZ(0)}
+table.gtbl td:nth-child(2){text-align:left;position:sticky;left:130px;z-index:25;background:var(--surf);min-width:65px;max-width:65px;box-shadow:6px 0 10px var(--bg-solid);will-change:transform;transform:translateZ(0)}
+table.gtbl tr.total-row td:first-child{background:var(--surf2)}
+table.gtbl tr.total-row td:nth-child(2){background:var(--surf2)}
 table.gtbl tr.opex-row td:first-child{border-left:3px solid var(--accent2)}
 table.gtbl tr.capex-row td:first-child{border-left:3px solid var(--yellow)}
-table.gtbl tr.total-row{font-weight:700;background:rgba(255,255,255,.03)}
+table.gtbl tr.total-row{font-weight:700;background:rgba(var(--ov),.03)}
 .tag-opex{background:rgba(52,199,123,.15);color:var(--green);padding:1px 6px;border-radius:4px;font-size:9px}
 .tag-capex{background:rgba(240,180,41,.15);color:var(--yellow);padding:1px 6px;border-radius:4px;font-size:9px}
 .delta-pos{color:var(--red)}
@@ -320,7 +329,6 @@ table.gtbl tr.total-row{font-weight:700;background:rgba(255,255,255,.03)}
   </div>
   <div style="margin-left:auto;display:flex;align-items:center;gap:10px">
     <div id="btn-log" onclick="abrirLog()" style="display:none;cursor:pointer;font-size:11px;color:var(--muted);background:var(--surf2);padding:4px 10px;border-radius:8px;border:1px solid var(--border)">📋 Log de acesso</div>
-    <div id="btn-reload-res" onclick="recarregarReservas()" style="cursor:pointer;font-size:11px;color:var(--muted);background:var(--surf2);padding:4px 10px;border-radius:8px;border:1px solid var(--border)" title="Recarregar reservas do Dropbox">🔄 Atualizar</div>
     <button class="wn-trigger" id="btn-tema" onclick="alternarTema()" title="Alternar entre fundo escuro e claro">🌓 Tema</button>
     <div class="header-status" id="status-bar">Aguardando...</div>
   </div>
@@ -619,6 +627,7 @@ function alternarTema(){
   if (claro) document.documentElement.removeAttribute('data-theme');
   else document.documentElement.setAttribute('data-theme','light');
   try{ localStorage.setItem('hsa_ops_tema', claro?'escuro':'claro'); }catch(e){}
+  try{ GR.color = claro ? 'rgba(255,255,255,.05)' : 'rgba(0,0,0,.08)'; if(typeof calIniciado!=='undefined'&&calIniciado) renderCalendario(); }catch(e){}
 }
 
 // ═══════════════════════════════════════════════════════
@@ -1103,7 +1112,7 @@ function renderGrade() {
 
   let html = `<table class="grade">
   <thead><tr>
-    <th class="chale-col" style="background:#1a1d27;position:sticky;left:0;z-index:20;box-shadow:6px 0 10px #0F1117">Chalé</th>`;
+    <th class="chale-col" style="background:var(--surf);position:sticky;left:0;z-index:20;box-shadow:6px 0 10px var(--bg-solid)">Chalé</th>`;
 
   dias.forEach(d => {
     const dt = new Date(ano, mesSel, d);
@@ -1114,7 +1123,7 @@ function renderGrade() {
     const thBg = isFolgaDia?'background:rgba(168,85,247,.15);':'';
     const thKey = `${ano}-${String(mesSel+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
     html += `<th class="dia-col${isHoje?' dia-hoje':''}"
-      style="${isWeekend?'background:rgba(255,255,255,.03)':''}${thBg}cursor:pointer;"
+      style="${isWeekend?'background:rgba(var(--ov),.03)':''}${thBg}cursor:pointer;"
       onclick="toggleFolga('${thKey}')"
       title="${isFolgaDia?'Clique para remover folga':'Clique para marcar como folga'}">
       <div style="color:${isHoje?'var(--green)':isFolgaDia?'rgba(168,85,247,.9)':'inherit'}">${d}${isFolgaDia?' 🌙':''}</div>
@@ -1129,7 +1138,7 @@ function renderGrade() {
       ? `${chaleLabel(chale)} <span style="font-size:11px;color:var(--yellow)" title="Em reforma">🔧</span>`
       : chaleLabel(chale);
     const chaleStyle = emReforma ? 'opacity:.6;' : '';
-    html += `<tr style="${chaleStyle}"><td class="chale-name" style="background:#22263a;position:sticky;left:0;z-index:10;box-shadow:6px 0 10px #0F1117">${chaleLabelHtml}</td>`;
+    html += `<tr style="${chaleStyle}"><td class="chale-name" style="background:var(--surf2);position:sticky;left:0;z-index:10;box-shadow:6px 0 10px var(--bg-solid)">${chaleLabelHtml}</td>`;
     dias.forEach(d => {
       const dateKey = `${ano}-${String(mesSel+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
       const dt = new Date(ano, mesSel, d);
@@ -1140,13 +1149,13 @@ function renderGrade() {
       if (celRes.length===0) {
         const isFolga = folgas.includes(dateKey);
         const reformaStyle = emReforma ? 'background:repeating-linear-gradient(45deg,transparent,transparent 4px,rgba(240,180,41,.04) 4px,rgba(240,180,41,.04) 8px);' : '';
-        let cellBg = isFolga ? 'background:rgba(168,85,247,.12);' : (emReforma ? reformaStyle : isWeekend ? 'background:rgba(255,255,255,.01);' : '');
+        let cellBg = isFolga ? 'background:rgba(168,85,247,.12);' : (emReforma ? reformaStyle : isWeekend ? 'background:rgba(var(--ov),.01);' : '');
         const hojeOutline = isHoje ? 'outline:2px solid rgba(52,199,123,.5);outline-offset:-2px;' : '';
         html += `<td class="dia-cell vazio${isHoje?' hoje':''}" style="${cellBg}${hojeOutline}">
           ${isFolga?`<div style="text-align:center;padding-top:4px;font-size:10px;color:rgba(168,85,247,.7)">🌙</div>`:''}
         </td>`;
       } else {
-        html += `<td class="dia-cell${isHoje?' hoje':''}" style="${isWeekend?'background:rgba(255,255,255,.02)':''}">`;
+        html += `<td class="dia-cell${isHoje?' hoje':''}" style="${isWeekend?'background:rgba(var(--ov),.02)':''}">`;
         celRes.forEach(res => {
           const aKey = `${chale}|${res.dtSaida}|${res.dtEntrada}`;
           const ap = apagar[aKey]||{valor:'',obs:''};
@@ -1176,8 +1185,8 @@ function renderGrade() {
           if (isIn) {
             html += `<div style="font-size:9px;color:var(--muted);margin-top:2px">${canalDot}${res.canal}</div>`;
             if (res.tel) html += `<div style="font-size:9px;color:var(--muted)">📞 ${res.tel}</div>`;
-            if (extraStr) html += `<div style="font-size:9px;color:#5eead4;margin-top:1px">🎁 ${extraStr}</div>`;
-            if (res.obs) html += `<div style="font-size:9px;color:#f87171;margin-top:2px;white-space:normal;word-break:break-word;line-height:1.3">📝 ${res.obs}</div>`;
+            if (extraStr) html += `<div style="font-size:9px;color:var(--c-extra);margin-top:1px">🎁 ${extraStr}</div>`;
+            if (res.obs) html += `<div style="font-size:9px;color:var(--c-obs);margin-top:2px;white-space:normal;word-break:break-word;line-height:1.3">📝 ${res.obs}</div>`;
           }
           // CHECK-IN: pagamentos
           if (isIn) {
@@ -1200,7 +1209,7 @@ function renderGrade() {
               const totalItens = CHECKOUT_ITEMS.length;
               const tudoPago = pagosCount >= totalItens;
               const cor = tudoPago?'var(--green)':pagosCount>0?'var(--accent2)':'var(--yellow)';
-              html += `<div style="margin-top:4px;border-top:1px solid rgba(255,255,255,.1);padding-top:3px">
+              html += `<div style="margin-top:4px;border-top:1px solid rgba(var(--ov),.1);padding-top:3px">
                 <div style="font-size:9px;color:${cor};cursor:pointer"
                   onclick="event.stopPropagation();try{abrirModalPgtoIn('${aKey}','${res.nome.replace(/'/g,"\\'")}','${chale}','${dateKey}',${JSON.stringify(res.pgtosPre||{}).replace(/"/g,'&quot;')})}catch(e){alert('Erro ao abrir checklist: '+e.message)}">&nbsp;💰 ${pagosCount}/${totalItens} pgtos confirmados
                 </div>
@@ -1371,7 +1380,7 @@ function abrirModalPgtoIn(key, nome, chale, data, preStr) {
     const pixBlock = (item.k==='hospedagem' && vlrPix) ? `
       <div style="margin-top:8px;border-top:1px solid var(--border);padding-top:8px">
         <div style="font-size:10px;color:var(--muted);margin-bottom:6px;font-weight:600;text-transform:uppercase;letter-spacing:.05em">Forma de pagamento</div>
-        <label style="display:flex;align-items:center;gap:6px;padding:5px 8px;border-radius:8px;cursor:pointer;margin-bottom:3px;background:${!usouPix?'rgba(255,255,255,.04)':'transparent'}">
+        <label style="display:flex;align-items:center;gap:6px;padding:5px 8px;border-radius:8px;cursor:pointer;margin-bottom:3px;background:${!usouPix?'rgba(var(--ov),.04)':'transparent'}">
           <input type="radio" name="hosp_modo" value="padrao"
             ${!usouPix?'checked':''} onchange="onRadioHosp(null,'${vlrSalFinal}','${pgtoSal}')"
             style="margin:0;cursor:pointer;accent-color:var(--accent);width:14px;height:14px;flex-shrink:0">
@@ -1406,7 +1415,7 @@ function abrirModalPgtoIn(key, nome, chale, data, preStr) {
         <select id="ck_${item.k}_pgto"
           ${item.k==='hospedagem'&&vlrPix?'disabled':''} 
           style="padding:8px;border-radius:8px;border:1px solid var(--border);
-            background:${item.k==='hospedagem'&&vlrPix?'rgba(255,255,255,.03)':'var(--surf)'};
+            background:${item.k==='hospedagem'&&vlrPix?'rgba(var(--ov),.03)':'var(--surf)'};
             color:${item.k==='hospedagem'&&vlrPix?'var(--muted)':'var(--text)'};
             font-size:12px;outline:none;width:100%;box-sizing:border-box;
             opacity:${item.k==='hospedagem'&&vlrPix?'.5':'1'}">
@@ -1564,6 +1573,20 @@ async function salvarCheckout() {
 // UTILS
 // ═══════════════════════════════════════════════════════
 function setMsg(m) { document.getElementById('loading-msg').textContent = m; }
+function resumoReservasTxt() {
+  const hojeKey = toDateKey(new Date());
+  const ins = reservas.filter(r=>r.tipo==='IN');
+  const feitas = ins.filter(r=>r.dtEntrada < hojeKey).length;
+  const futuras = ins.length - feitas;
+  return feitas + ' realizadas · ' + futuras + ' futuras';
+}
+
+function resumoReservasTxt() {
+  const hojeKey = toDateKey(new Date());
+  const ins = reservas.filter(r=>r.tipo==='IN');
+  const feitas = ins.filter(r=>r.dtEntrada < hojeKey).length;
+  return feitas + ' realizadas · ' + (ins.length - feitas) + ' futuras';
+}
 function setStatus(m) { document.getElementById('status-bar').textContent = m; }
 
 
@@ -1682,8 +1705,7 @@ async function iniciar() {
       const el = document.getElementById('tab-'+t);
       if(el) el.style.display = t==='reservas'?'block':'none';
     });
-    const totalIN = reservas.filter(r=>r.tipo==='IN').length;
-    setStatus('✅ ' + totalIN + ' reservas · ' + new Date().toLocaleTimeString('pt-BR'));
+    setStatus('✅ ' + resumoReservasTxt() + ' · ' + new Date().toLocaleTimeString('pt-BR'));
     setTimeout(wnMostrar, 800);
     setTimeout(mostrarAlertaProximoCheckin, 1200);
     if (usuarioAtual?.nome === 'Gustavo') {
@@ -1933,14 +1955,14 @@ function renderCalendario() {
     {c:COR_CANAL.Direto,     l:'Direto'},
     {c:COR_CANAL['Agência'], l:'Agência'},
     {c:COR_CANAL.Expedia,    l:'Expedia'},
-    {c:'rgba(255,255,255,.08)',l:'Livre', b:'1px solid var(--border)'},
+    {c:'rgba(var(--ov),.08)',l:'Livre', b:'1px solid var(--border)'},
     {c:'rgba(240,180,41,.08)', l:'Feriado*', b:'1px solid rgba(240,180,41,.3)'},
   ].map(x=>`<div style="display:flex;align-items:center;gap:5px">
     <div style="width:12px;height:12px;border-radius:2px;background:${x.c};${x.b?'border:'+x.b:''}"></div>
     <span>${x.l}</span>
   </div>`).join('')
   + '<div style="display:flex;align-items:center;gap:5px"><span style="font-size:12px;font-weight:700;color:var(--muted)">▶</span><span>Check-in</span></div>'
-  + '<div style="display:flex;align-items:center;gap:5px"><span style="font-size:12px;color:rgba(255,255,255,.35)">◀</span><span>Check-out</span></div>';
+  + '<div style="display:flex;align-items:center;gap:5px"><span style="font-size:12px;color:rgba(var(--ov),.35)">◀</span><span>Check-out</span></div>';
 
   const minW = Math.max(640, (diasNoMes+1)*34);
   let html = `<div style="overflow-x:auto;-webkit-overflow-scrolling:touch;">`;
@@ -1982,22 +2004,22 @@ function renderCalendario() {
       const calCelKey = `${ano}-${String(mes+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
       const calCelFolga = folgas.includes(calCelKey);
       const isHojeCel = new Date(ano,mes,d).toDateString()===hoje.toDateString();
-      const bgBase = calCelFolga?'rgba(168,85,247,.12)':fer?'rgba(240,180,41,.08)':fds?'rgba(255,255,255,.04)':'rgba(255,255,255,.015)';
-      const brdBase= isHojeCel?'2px solid rgba(52,199,123,.5)':fer?'1px solid rgba(240,180,41,.15)':`1px solid rgba(255,255,255,${fds?'.07':'.04'})`;
+      const bgBase = calCelFolga?'rgba(168,85,247,.12)':fer?'rgba(240,180,41,.08)':fds?'rgba(var(--ov),.04)':'rgba(var(--ov),.015)';
+      const brdBase= isHojeCel?'2px solid rgba(52,199,123,.5)':fer?'1px solid rgba(240,180,41,.15)':`1px solid rgba(var(--ov),${fds?'.07':'.04'})`;
 
       let cellHtml = '';
       if (!info || info.tipo==='checkout') {
         const tip = info?`◀ Check-out · ${chale}`:(fer?fer:'');
-        const ico = info?`<span style="font-size:8px;color:rgba(255,255,255,.25)">◀</span>`
+        const ico = info?`<span style="font-size:8px;color:rgba(var(--ov),.25)">◀</span>`
           :calCelFolga?`<span style="font-size:10px;color:rgba(168,85,247,.7)">🌙</span>`:'';
         cellHtml = `<div title="${tip}" style="height:26px;border-radius:3px;background:${bgBase};border:${brdBase};display:flex;align-items:center;justify-content:center;">${ico}</div>`;
       } else if (info.tipo==='duplo') {
         const cS = COR_CANAL[info.saindo?.canal]||'#888';
         const cE = COR_CANAL[info.entrando?.canal]||'#34C77B';
         const tip= `◀ Saída (${info.saindo?.canal||''}) + ▶ Entrada (${info.entrando?.canal||''}) · ${chale}`;
-        cellHtml = `<div title="${tip}" style="height:26px;border-radius:3px;overflow:hidden;border:1px solid rgba(255,255,255,.1);display:flex;">
+        cellHtml = `<div title="${tip}" style="height:26px;border-radius:3px;overflow:hidden;border:1px solid rgba(var(--ov),.1);display:flex;">
           <div style="flex:1;background:${cS}55;display:flex;align-items:center;justify-content:center;"><span style="font-size:7px;color:#fff;opacity:.7">◀</span></div>
-          <div style="width:1px;background:rgba(255,255,255,.15);"></div>
+          <div style="width:1px;background:rgba(var(--ov),.15);"></div>
           <div style="flex:1;background:${cE}99;display:flex;align-items:center;justify-content:center;"><span style="font-size:7px;color:#fff;opacity:.9">▶</span></div>
         </div>`;
       } else {
@@ -2379,7 +2401,7 @@ function mk(id, cfg) {
   _charts[id] = new Chart(el.getContext('2d'), cfg);
 }
 
-const GR = {color:'rgba(255,255,255,.05)'};
+const GR = {color: document.documentElement.getAttribute('data-theme')==='light' ? 'rgba(0,0,0,.08)' : 'rgba(255,255,255,.05)'};
 const NL = {display:false};
 
 // ═══════════════════════════════════════════════════════
@@ -2541,7 +2563,7 @@ async function renderResumoMes(resMes, hoje, ano) {
     if (checkinHoje.length>0) {
       html += `<div style="background:rgba(91,141,239,.1);border:1px solid rgba(91,141,239,.3);border-radius:10px;padding:10px;flex:1;min-width:200px">
         <div style="font-size:10px;font-weight:700;color:#5B8DEF;margin-bottom:6px">▶ CHECK-INS HOJE · 15h</div>`;
-      checkinHoje.forEach(r=>{ html+=`<div style="font-size:11px;padding:3px 0;border-bottom:1px solid rgba(255,255,255,.05)">
+      checkinHoje.forEach(r=>{ html+=`<div style="font-size:11px;padding:3px 0;border-bottom:1px solid rgba(var(--ov),.05)">
         <strong>${CHALES_NUM[r.chale]||''}${r.chale}</strong> · ${r.nome||'—'}
         ${r.pax?`<span style="color:var(--muted);font-size:10px"> 👥${r.pax}</span>`:''}
         ${r.canal?`<span style="font-size:9px;color:var(--muted)"> · ${r.canal}</span>`:''}
@@ -2551,7 +2573,7 @@ async function renderResumoMes(resMes, hoje, ano) {
     if (checkoutHoje.length>0) {
       html += `<div style="background:rgba(240,82,82,.1);border:1px solid rgba(240,82,82,.3);border-radius:10px;padding:10px;flex:1;min-width:200px">
         <div style="font-size:10px;font-weight:700;color:var(--red);margin-bottom:6px">◀ CHECK-OUTS HOJE · 12h</div>`;
-      checkoutHoje.forEach(r=>{ html+=`<div style="font-size:11px;padding:3px 0;border-bottom:1px solid rgba(255,255,255,.05)">
+      checkoutHoje.forEach(r=>{ html+=`<div style="font-size:11px;padding:3px 0;border-bottom:1px solid rgba(var(--ov),.05)">
         <strong>${CHALES_NUM[r.chale]||''}${r.chale}</strong> · ${r.nome||'—'}
         ${r.pax?`<span style="color:var(--muted);font-size:10px"> 👥${r.pax}</span>`:''}
       </div>`; });
@@ -2853,11 +2875,11 @@ function renderGastosTabela() {
     const v26 = (d26jm[c]?.OPEX||0)+(d26jm[c]?.CAPEX||0);
     const v25 = (d25jm[c]?.OPEX||0)+(d25jm[c]?.CAPEX||0);
     const rowCls = tipo==='OPEX'?'opex-row':'capex-row';
-    const bgCell = '#1a1d27';
-    const bgCell2 = '#22263a'; // para total
+    const bgCell = 'var(--surf)';
+    const bgCell2 = 'var(--surf2)'; // para total
     html+=`<tr class="${rowCls}">
-      <td style="background:#1a1d27;position:sticky;left:0;z-index:25;box-shadow:6px 0 10px #0F1117;min-width:130px;max-width:130px;overflow:hidden;text-overflow:ellipsis">${c}</td>
-      <td style="background:#1a1d27;position:sticky;left:130px;z-index:25;box-shadow:6px 0 10px #0F1117;min-width:65px;max-width:65px"><span class="${tipo==='OPEX'?'tag-opex':'tag-capex'}">${tipo}</span></td>
+      <td style="background:var(--surf);position:sticky;left:0;z-index:25;box-shadow:6px 0 10px var(--bg-solid);min-width:130px;max-width:130px;overflow:hidden;text-overflow:ellipsis">${c}</td>
+      <td style="background:var(--surf);position:sticky;left:130px;z-index:25;box-shadow:6px 0 10px var(--bg-solid);min-width:65px;max-width:65px"><span class="${tipo==='OPEX'?'tag-opex':'tag-capex'}">${tipo}</span></td>
       <td>${fK(v26)}</td><td style="color:var(--muted)">${fK(v25)}</td><td>${deltaFmt(v25,v26)}</td>`;
     mesesAtivos.forEach(m=>{
       const vm26 = (porMes[m][c]?.OPEX||0)+(porMes[m][c]?.CAPEX||0);
@@ -2869,8 +2891,8 @@ function renderGastosTabela() {
 
   // Linha total
   html+=`<tr class="total-row">
-    <td style="background:#22263a;position:sticky;left:0;z-index:25;box-shadow:6px 0 10px #0F1117;min-width:130px;max-width:130px"><strong>TOTAL</strong></td>
-    <td style="background:#22263a;position:sticky;left:130px;z-index:25;box-shadow:6px 0 10px #0F1117;min-width:65px;max-width:65px"></td>
+    <td style="background:var(--surf2);position:sticky;left:0;z-index:25;box-shadow:6px 0 10px var(--bg-solid);min-width:130px;max-width:130px"><strong>TOTAL</strong></td>
+    <td style="background:var(--surf2);position:sticky;left:130px;z-index:25;box-shadow:6px 0 10px var(--bg-solid);min-width:65px;max-width:65px"></td>
     <td><strong>${fK(totJm26)}</strong></td>
     <td style="color:var(--muted)"><strong>${fK(totJm25)}</strong></td>
     <td>${deltaFmt(totJm25,totJm26)}</td>`;
@@ -3404,7 +3426,7 @@ async function recarregarReservas() {
       apagar = await dbxBaixarApagar();
       renderGrade();
       if (typeof renderKPIs === 'function') renderKPIs();
-      setStatus('✅ ' + jsonDados.length + ' reservas · ' + new Date().toLocaleTimeString('pt-BR'));
+      setStatus('✅ ' + resumoReservasTxt() + ' · ' + new Date().toLocaleTimeString('pt-BR'));
       if (btn) { btn.textContent = '✅'; setTimeout(()=>{ btn.textContent='🔄 Atualizar'; btn.style.pointerEvents=''; }, 2000); }
     }
   } catch(e) {
@@ -3646,7 +3668,7 @@ Tenham um ótimo dia!
 🍁 Pousada Spa da Alma 🍁`;
 
   const itens = hospedesSegundoDia.map(r => `
-    <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px;background:rgba(255,255,255,.04);border-radius:8px;margin-bottom:6px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px;background:rgba(var(--ov),.04);border-radius:8px;margin-bottom:6px;">
       <div>
         <div style="font-size:13px;font-weight:600;">${r.nome}</div>
         <div style="font-size:11px;color:var(--muted);">${chaleLabel ? chaleLabel(r.chale) : r.chale} · ${r.pax} pax · 2º dia</div>
@@ -3718,7 +3740,7 @@ Muito obrigada!
       ? `<span style="font-size:9px;padding:2px 6px;border-radius:6px;background:rgba(224,123,71,.2);color:var(--accent);">Booking</span>`
       : `<span style="font-size:9px;padding:2px 6px;border-radius:6px;background:rgba(91,141,239,.2);color:#5B8DEF;">Outro canal</span>`;
     return `
-    <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px;background:rgba(255,255,255,.04);border-radius:8px;margin-bottom:6px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px;background:rgba(var(--ov),.04);border-radius:8px;margin-bottom:6px;">
       <div>
         <div style="display:flex;align-items:center;gap:6px;margin-bottom:2px;">
           <span style="font-size:13px;font-weight:600;">${r.nome}</span>${badge}
@@ -3748,7 +3770,7 @@ function mostrarAlertaPopup(id, titulo, conteudo, bgColor, borderColor) {
   const modal = document.createElement('div');
   modal.style.cssText = `background:#1E2235;border:1px solid ${borderColor};border-radius:14px;padding:20px;max-width:480px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.5);max-height:80vh;overflow-y:auto;`;
   modal.innerHTML = `
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,.08);">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid rgba(var(--ov),.08);">
       <span style="font-size:14px;font-weight:700;color:${borderColor};">${titulo}</span>
       <button onclick="document.getElementById('${id}').remove()"
         style="background:none;border:none;color:var(--muted,#888);cursor:pointer;font-size:20px;line-height:1;padding:0 4px;">✕</button>
@@ -3816,7 +3838,7 @@ function mostrarAlertaProximoCheckin() {
         ? '<a href="https://wa.me/'+wppNum+'" target="_blank" style="padding:6px 10px;border-radius:8px;background:rgba(37,211,102,.2);border:1px solid rgba(37,211,102,.5);color:#25d366;font-size:11px;font-weight:600;text-decoration:none;white-space:nowrap;">💬 WhatsApp</a>'
         : '';
       conteudo += `<div style="display:flex;align-items:center;justify-content:space-between;
-          padding:7px 10px;background:rgba(255,255,255,.04);border-radius:8px;margin-bottom:4px;">
+          padding:7px 10px;background:rgba(var(--ov),.04);border-radius:8px;margin-bottom:4px;">
         <div>
           <div style="font-size:13px;font-weight:600;">${r.nome}</div>
           <div style="font-size:11px;color:var(--muted);">${chaleLabel(r.chale)} · ${r.pax} pax</div>

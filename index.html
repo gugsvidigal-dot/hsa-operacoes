@@ -65,6 +65,15 @@ header{background:var(--surf);border-bottom:1px solid var(--border);padding:12px
 .mes-nav button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
 .mes-nav .nav-arrow{padding:6px 10px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text);cursor:pointer;font-size:14px}
 
+/* Grade no tema claro: cartão branco com linhas mais marcadas, para destacar do fundo creme */
+html[data-theme="light"] .grade-wrap{background:#fff;border-top:1px solid #C9C2B0;border-bottom:1px solid #C9C2B0}
+html[data-theme="light"] table.grade{background:#fff}
+html[data-theme="light"] table.grade th,html[data-theme="light"] table.grade td{border-color:#CFC8B6}
+html[data-theme="light"] table.grade td.dia-cell{background-color:#fff}
+html[data-theme="light"] table.grade td.dia-cell.vazio{background-color:#fff}
+html[data-theme="light"] table.grade td.chale-name{background:#EFEBDF !important;color:var(--text)}
+html[data-theme="light"] table.grade th{background:#EFEBDF}
+
 /* Legenda */
 .legenda{padding:10px 20px;display:flex;flex-wrap:wrap;gap:8px;border-bottom:1px solid var(--border)}
 .leg-item{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted)}
@@ -1706,7 +1715,6 @@ async function iniciar() {
       if(el) el.style.display = t==='reservas'?'block':'none';
     });
     setStatus('✅ ' + resumoReservasTxt() + ' · ' + new Date().toLocaleTimeString('pt-BR'));
-    setTimeout(wnMostrar, 800);
     setTimeout(mostrarAlertaProximoCheckin, 1200);
     if (usuarioAtual?.nome === 'Gustavo') {
       setTimeout(mostrarAlertaAcompanhamento, 1600);

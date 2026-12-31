@@ -23,7 +23,7 @@
   --text:#e8eaf0;--muted:#6b7280;--accent:#1a6b3a;--accent2:#2a9d5c;
   --green:#34C77B;--red:#F05252;--yellow:#F0B429;--blue:#5B8DEF;
   --in:#1a3a6b;--out:#6b1a1a;--cafe:#1a4a2a;--cafeout:#4a2a6b;
-  --ov:255,255,255; --bg-solid:#0F1117; --c-extra:#5eead4; --c-obs:#f87171;
+  --ov:255,255,255; --bg-solid:#0F1117; --c-extra:#5eead4; --c-obs:#f87171; --wk-th:rgba(255,255,255,.03); --wk-td:rgba(255,255,255,.02);
   --c-in:rgba(26,58,107,.6);--c-out:rgba(107,26,26,.5);--c-cafe:rgba(26,74,42,.5);--c-cafeout:rgba(74,42,107,.5);
 }
 html[data-theme="light"]{
@@ -31,7 +31,7 @@ html[data-theme="light"]{
   --sticky-bg1:#FFFFFF;--sticky-bg2:#F1EEE6;
   --text:#1F2A22;--muted:#5F655C;--accent:#1a6b3a;--accent2:#1f7f49;
   --green:#1E9D5B;--red:#D93636;--yellow:#B7791F;--blue:#2F6FDE;
-  --ov:0,0,0; --bg-solid:#F4F2EC; --c-extra:#0F766E; --c-obs:#C53030;
+  --ov:0,0,0; --bg-solid:#F4F2EC; --c-extra:#0F766E; --c-obs:#C53030; --wk-th:#DCE6D6; --wk-td:#EEF3E9;
   --c-in:rgba(91,141,239,.20);--c-out:rgba(240,82,82,.16);--c-cafe:rgba(52,199,123,.20);--c-cafeout:rgba(167,139,250,.22);
   color-scheme:light;
 }
@@ -58,10 +58,18 @@ header{background:var(--surf);border-bottom:1px solid var(--border);padding:12px
 .header-title{font-size:18px;font-weight:700;color:var(--text)}
 .header-sub{font-size:11px;color:var(--muted)}
 .header-status{margin-left:auto;font-size:11px;color:var(--muted);background:var(--surf2);padding:4px 10px;border-radius:8px}
+.hdr-acoes{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:6px}
+.hdr-acoes #btn-log,.hdr-acoes .wn-trigger,.hdr-acoes .header-status{font-size:10px;padding:3px 8px;border-radius:8px;white-space:nowrap;margin-left:0;line-height:1.3}
+@media (max-width:480px){
+  header{gap:10px;padding:10px 12px}
+  .header-title{font-size:16px}
+  .mes-nav{padding:8px 10px;gap:5px}
+  .mes-nav button{padding:4px 9px;font-size:10.5px}
+}
 
 /* Nav meses */
-.mes-nav{background:var(--surf);border-bottom:1px solid var(--border);padding:10px 20px;display:flex;align-items:center;gap:8px;overflow-x:auto}
-.mes-nav button{padding:6px 14px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;font-size:12px;white-space:nowrap;transition:all .2s}
+.mes-nav{background:var(--surf);border-bottom:1px solid var(--border);padding:10px 16px;display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.mes-nav button{padding:5px 12px;border-radius:16px;border:1px solid var(--border);background:var(--surf2);color:var(--muted);cursor:pointer;font-size:11px;white-space:nowrap;transition:all .2s}
 .mes-nav button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
 .mes-nav .nav-arrow{padding:6px 10px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text);cursor:pointer;font-size:14px}
 
@@ -150,7 +158,8 @@ table.gtbl th:first-child::after {
 /* Portrait mobile — abas compactas */
 @media (max-width: 480px) {
   .tab-bar{padding:0 4px}
-  .tab-btn{padding:10px 11px;font-size:11px}
+  .tab-btn{padding:10px 11px;font-size:11px;white-space:nowrap;flex:0 0 auto}
+  .tab-bar{overflow-x:auto;-webkit-overflow-scrolling:touch}
 }
 @media (max-width: 390px) {
   .tab-lbl{display:none}
@@ -336,9 +345,9 @@ table.gtbl tr.total-row{font-weight:700;background:rgba(var(--ov),.03)}
     <div class="header-title">HSA · Operações</div>
     <div class="header-sub">Painel de Operações · Reservas</div>
   </div>
-  <div style="margin-left:auto;display:flex;align-items:center;gap:10px">
-    <div id="btn-log" onclick="abrirLog()" style="display:none;cursor:pointer;font-size:11px;color:var(--muted);background:var(--surf2);padding:4px 10px;border-radius:8px;border:1px solid var(--border)">📋 Log de acesso</div>
+  <div class="hdr-acoes" style="margin-left:auto">
     <button class="wn-trigger" id="btn-tema" onclick="alternarTema()" title="Alternar entre fundo escuro e claro">🌓 Tema</button>
+    <div id="btn-log" onclick="abrirLog()" style="display:none;cursor:pointer;color:var(--muted);background:var(--surf2);border:1px solid var(--border)">📋 Log de acesso</div>
     <div class="header-status" id="status-bar">Aguardando...</div>
   </div>
 </header>
@@ -1132,7 +1141,7 @@ function renderGrade() {
     const thBg = isFolgaDia?'background:rgba(168,85,247,.15);':'';
     const thKey = `${ano}-${String(mesSel+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
     html += `<th class="dia-col${isHoje?' dia-hoje':''}"
-      style="${isWeekend?'background:rgba(var(--ov),.03)':''}${thBg}cursor:pointer;"
+      style="${isWeekend?'background:var(--wk-th)':''}${thBg}cursor:pointer;"
       onclick="toggleFolga('${thKey}')"
       title="${isFolgaDia?'Clique para remover folga':'Clique para marcar como folga'}">
       <div style="color:${isHoje?'var(--green)':isFolgaDia?'rgba(168,85,247,.9)':'inherit'}">${d}${isFolgaDia?' 🌙':''}</div>
@@ -1158,13 +1167,13 @@ function renderGrade() {
       if (celRes.length===0) {
         const isFolga = folgas.includes(dateKey);
         const reformaStyle = emReforma ? 'background:repeating-linear-gradient(45deg,transparent,transparent 4px,rgba(240,180,41,.04) 4px,rgba(240,180,41,.04) 8px);' : '';
-        let cellBg = isFolga ? 'background:rgba(168,85,247,.12);' : (emReforma ? reformaStyle : isWeekend ? 'background:rgba(var(--ov),.01);' : '');
+        let cellBg = isFolga ? 'background:rgba(168,85,247,.12);' : (emReforma ? reformaStyle : isWeekend ? 'background:var(--wk-td);' : '');
         const hojeOutline = isHoje ? 'outline:2px solid rgba(52,199,123,.5);outline-offset:-2px;' : '';
         html += `<td class="dia-cell vazio${isHoje?' hoje':''}" style="${cellBg}${hojeOutline}">
           ${isFolga?`<div style="text-align:center;padding-top:4px;font-size:10px;color:rgba(168,85,247,.7)">🌙</div>`:''}
         </td>`;
       } else {
-        html += `<td class="dia-cell${isHoje?' hoje':''}" style="${isWeekend?'background:rgba(var(--ov),.02)':''}">`;
+        html += `<td class="dia-cell${isHoje?' hoje':''}" style="${isWeekend?'background:var(--wk-td)':''}">`;
         celRes.forEach(res => {
           const aKey = `${chale}|${res.dtSaida}|${res.dtEntrada}`;
           const ap = apagar[aKey]||{valor:'',obs:''};
@@ -1252,7 +1261,7 @@ function renderNavMeses() {
   ).join('');
   const anoBtns = anosDisponiveis().map(y=>
     `<button onclick="setAno(${y})" class="${y===anoSel?'on':''}" style="font-weight:700">${y}</button>`).join('');
-  nav.innerHTML = `${anoBtns}<span style="width:1px;align-self:stretch;background:var(--border);margin:0 4px"></span><button class="nav-arrow" onclick="navMes(-1)">‹</button>${btns}<button class="nav-arrow" onclick="navMes(1)">›</button>`;
+  nav.innerHTML = `${anoBtns}<span style="width:1px;align-self:stretch;background:var(--border);margin:0 4px"></span>${btns}`;
 }
 
 function setAno(y) {

@@ -683,7 +683,7 @@ const DBX_JSON_PATH  = '/Monte Verde + TV/Gerencial/hsa_reservas.json';
 const DBX_GASTOS_PATH= '/Monte Verde + TV/Gerencial/hsa_gastos.json';
 
 const CHALES = ['Chamonix','Monblanc','Cheverny','Charmey','Monviso','Martigny','Everest'];
-const CHALES_REFORMA = [];
+const CHALES_REFORMA = ['Monviso']; // interditado para limpeza até segunda ordem (esvaziar a lista para liberar)
 // Numeração visual dos chalés
 const CHALES_NUM = {'Chamonix':'(1)','Monblanc':'(2)','Cheverny':'(3)','Charmey':'(4)','Monviso':'(5)','Martigny':'(6)','Everest':'(7)'};
 const chaleLabel = (c) => `<span style="color:var(--muted);font-size:9px;margin-right:3px">${CHALES_NUM[c]||''}</span>${c}`;
@@ -1166,7 +1166,7 @@ function renderGrade() {
   CHALES.forEach(chale => {
     const emReforma = CHALES_REFORMA.includes(chale);
     const chaleLabelHtml = emReforma 
-      ? `${chaleLabel(chale)} <span style="font-size:11px;color:var(--yellow)" title="Em reforma">🔧</span>`
+      ? `${chaleLabel(chale)} <span style="font-size:11px;color:var(--yellow)" title="Interditado até segunda ordem">🔧</span>`
       : chaleLabel(chale);
     const chaleStyle = emReforma ? 'opacity:.6;' : '';
     html += `<tr style="${chaleStyle}"><td class="chale-name" style="background:var(--surf2);position:sticky;left:0;z-index:10;box-shadow:6px 0 10px var(--bg-solid)">${chaleLabelHtml}</td>`;

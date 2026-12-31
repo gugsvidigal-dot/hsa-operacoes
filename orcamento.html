@@ -521,7 +521,7 @@ const CHALES_INFO = [
   { nome: 'Everest',   cat: 'Nupcial Premium',   maxAdultos: 3, maxCriancas: { bebe: 1, kid: 1, teen: 1 }, minTotal: 1 },
   { nome: 'Martigny',  cat: 'Nupcial Premium +', maxAdultos: 3, maxCriancas: { bebe: 1, kid: 1, teen: 1 }, minTotal: 1 },
   { nome: 'Monviso',   cat: 'Família',           maxAdultos: 12, maxCriancas: { bebe: 5, kid: 5, teen: 5 }, minTotal: 4,
-    indisponivelAte: '2026-12-31' }, // último dia bloqueado: check-in até essa data não é oferecido
+    indisponivel: true }, // interditado para limpeza até segunda ordem (remover esta linha para liberar)
 ];
 
 // Tarifas parseadas do Excel
@@ -1091,7 +1091,8 @@ function calcular() {
   for (const chale of CHALES_INFO) {
     // Capacidade
     if (!chaleTemCapacidade(chale, adultos, bebe, kid, teen)) continue;
-    // Indisponibilidade fixa (ex.: Monviso até 31/12/2026)
+    // Indisponibilidade: sem data (até segunda ordem) ou até uma data (indisponivelAte)
+    if (chale.indisponivel) continue;
     if (chale.indisponivelAte && ci <= chale.indisponivelAte) continue;
     // Disponibilidade
     if (!chaleDisponivel(chale.nome, ciDate, coDate)) continue;

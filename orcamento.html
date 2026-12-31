@@ -1307,5 +1307,10 @@ function showToast(msg) {
   }
 })();
 </script>
+<footer style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:16px 24px;border-top:1px solid rgba(92,61,46,.2);font-size:11px;color:var(--brown-light,#8B6347);margin-top:24px">
+  <div style="display:flex;align-items:center;gap:8px"><span style="font-weight:700">🏡 HSA Pousada</span><span>·</span><span>Orçamento</span></div>
+  <div style="text-align:center;font-size:10px;opacity:.85">© <span id="orc-footer-year"></span> HSA Pousada · Monte Verde · Todos os direitos reservados · Uso interno e confidencial · Reprodução proibida</div>
+</footer>
+<script>document.getElementById('orc-footer-year').textContent=new Date().getFullYear();</script>
 </body>
 </html>

@@ -375,7 +375,7 @@ table.gtbl tr.total-row{font-weight:700;background:rgba(255,255,255,.03)}
 
     <!-- Gráfico 1: Mensal 2025 vs 2026 -->
     <div class="g-card">
-      <div class="g-title">📊 Gastos por Mês · 2025 vs 2026</div>
+      <div class="g-title">📊 Gastos por Mês · <span id="gas-vs-lbl"></span></div>
       <div class="chart-wrap"><canvas id="cr_gastos_mensal"></canvas></div>
     </div>
 
@@ -388,7 +388,7 @@ table.gtbl tr.total-row{font-weight:700;background:rgba(255,255,255,.03)}
 
     <!-- Tabela -->
     <div class="g-card" style="overflow-x:auto;isolation:isolate;-webkit-overflow-scrolling:touch;position:relative">
-      <div class="g-title">📋 Tabela de Categorias · Acumulado Jan–Mar 2026 vs 2025</div>
+      <div class="g-title">📋 Tabela de Categorias · Acumulado <span id="gas-acum-lbl"></span></div>
       <div id="gastos-tabela"></div>
     </div>
 
@@ -424,7 +424,7 @@ table.gtbl tr.total-row{font-weight:700;background:rgba(255,255,255,.03)}
 
     <!-- Gráfico reservas 2025 vs 2026 -->
     <div class="g-card" style="margin-bottom:14px">
-      <div class="g-title">Reservas por Mês · 2025 vs 2026</div>
+      <div class="g-title">Diárias e Reservas · comparativo anual</div>
       <div class="chart-wrap" style="height:200px"><canvas id="cal_cv_res"></canvas></div>
     </div>
 
@@ -639,8 +639,10 @@ const CHALES_REFORMA = [];
 // Numeração visual dos chalés
 const CHALES_NUM = {'Chamonix':'(1)','Monblanc':'(2)','Cheverny':'(3)','Charmey':'(4)','Monviso':'(5)','Martigny':'(6)','Everest':'(7)'};
 const chaleLabel = (c) => `<span style="color:var(--muted);font-size:9px;margin-right:3px">${CHALES_NUM[c]||''}</span>${c}`;
-const MESES_LABELS = ['Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
-const MESES_IDX = [3,4,5,6,7,8,9,10,11]; // índices 0-based
+const MESES_LABELS = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+const MESES_IDX = [0,1,2,3,4,5,6,7,8,9,10,11]; // índices 0-based
+// Anos nos seletores: de 2025 até o próximo ano
+const anosDisponiveis = () => { const a=[]; for(let y=2025;y<=anoCorrente()+1;y++) a.push(y); return a; };
 const STATUS_OK = ['Concluída','Confirmada e Paga Parcial','Concluída - ag. Pgto agência',
   'Confirmada e Paga 100%','Confirmada e Não Paga','Confirmada e CC Inválido',
   'Concluída - No Show','Em cotação'];
@@ -649,7 +651,11 @@ const STATUS_NO_SHOW = ['Concluída - No Show'];
 let dbxToken = '';
 let reservas = []; // lista processada
 let apagar = {}; // { "chale|resNum|data": { valor, obs } }
-let mesSel = 3; // abril = índice 3
+const anoCorrente = () => new Date().getFullYear();
+let anoSel = anoCorrente();      // ano exibido em Reservas (grade)
+let calAnoSel = anoCorrente();   // ano exibido no Calendário
+let _anoVisto = anoCorrente();   // para detectar a virada do ano
+let mesSel = new Date().getMonth();
 let modalKey = '';
 
 // ═══════════════════════════════════════════════════════
@@ -991,7 +997,7 @@ function processarVendas(wb) {
     if (!dtE || !dtS) return;
 
     const ano = dtE.getFullYear();
-    if (ano !== 2026 && ano !== 2025) return;
+    if (ano < 2025) return;
     const mesE = dtE.getMonth();
 
     const chale = getChale(r[kChale]);
@@ -1033,7 +1039,7 @@ function processarVendas(wb) {
       }
 
       // Aceitar todos os meses de 2025 e 2026
-      if (cur.getFullYear()===2026 || cur.getFullYear()===2025) {
+      if (cur.getFullYear()>=2025) {
         reservas.push({
           dateKey, chale, tipo, horario, pax, qtdCafe,
           nome, tel, pets, extras, obs, resNum, canal, criancas,
@@ -1070,7 +1076,7 @@ function getDiasDoMes(mes, ano) {
 function renderGrade() {
   const wrap = document.getElementById('grade-wrap');
   const hoje = new Date();
-  const ano = 2026;
+  const ano = anoSel;
   const ML12g = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
   const titulo = document.getElementById('grade-titulo');
   if (titulo) titulo.textContent = `Grade de Reservas · ${ML12g[mesSel]} ${ano}`;
@@ -1216,8 +1222,31 @@ function renderNavMeses() {
   const btns = MESES_LABELS.map((m,i)=>
     `<button onclick="setMes(${MESES_IDX[i]},this)" class="${MESES_IDX[i]===mesSel?'on':''}">${m}</button>`
   ).join('');
-  nav.innerHTML = `<button class="nav-arrow" onclick="navMes(-1)">‹</button>${btns}<button class="nav-arrow" onclick="navMes(1)">›</button>`;
+  const anoBtns = anosDisponiveis().map(y=>
+    `<button onclick="setAno(${y})" class="${y===anoSel?'on':''}" style="font-weight:700">${y}</button>`).join('');
+  nav.innerHTML = `${anoBtns}<span style="width:1px;align-self:stretch;background:var(--border);margin:0 4px"></span><button class="nav-arrow" onclick="navMes(-1)">‹</button>${btns}<button class="nav-arrow" onclick="navMes(1)">›</button>`;
 }
+
+function setAno(y) {
+  anoSel = y;
+  renderNavMeses();
+  renderGrade();
+}
+
+// Virada automática do ano: se o ano mudou desde que a página foi aberta,
+// os seletores voltam para o ano corrente e o mês atual.
+function verificarViradaAno() {
+  const a = anoCorrente();
+  if (a === _anoVisto) return;
+  _anoVisto = a;
+  anoSel = a; calAnoSel = a; anoGas = a;
+  mesSel = new Date().getMonth(); calMesSel = mesSel; gasMesSel = 0;
+  try { renderNavMeses(); renderGrade(); } catch(e) {}
+  try { if (calIniciado) initCalendario(); } catch(e) {}
+  try { const el=document.getElementById('gastos-mes-sel'); if(el) el.innerHTML=''; renderGastosCat(); } catch(e) {}
+}
+setInterval(verificarViradaAno, 60000);
+document.addEventListener('visibilitychange', () => { if(!document.hidden) verificarViradaAno(); });
 
 function setMes(mes, btn) {
   mesSel = mes;
@@ -1227,9 +1256,11 @@ function setMes(mes, btn) {
 }
 
 function navMes(delta) {
-  const idx = MESES_IDX.indexOf(mesSel);
-  const newIdx = Math.max(0, Math.min(MESES_IDX.length-1, idx+delta));
-  mesSel = MESES_IDX[newIdx];
+  let m = mesSel + delta, y = anoSel;
+  if (m < 0)  { m = 11; y--; }
+  if (m > 11) { m = 0;  y++; }
+  if (y < 2025 || y > anoCorrente()+1) return;
+  anoSel = y; mesSel = m;
   renderNavMeses();
   renderGrade();
 }
@@ -1627,10 +1658,9 @@ async function iniciar() {
     folgas  = folgasData;
 
     const hoje = new Date();
-    if (hoje.getFullYear()===2026 && hoje.getMonth()>=3) {
-      mesSel = hoje.getMonth();
-      calMesSel = hoje.getMonth();
-    }
+    anoSel = calAnoSel = anoGas = hoje.getFullYear();
+    mesSel = hoje.getMonth();
+    calMesSel = hoje.getMonth();
     renderNavMeses();
     renderGrade();
     esconderLoading();
@@ -1665,7 +1695,7 @@ async function iniciar() {
 // ═══════════════════════════════════════════════════════
 // PAINEL CALENDÁRIO
 // ═══════════════════════════════════════════════════════
-let calMesSel = new Date().getMonth()>=3 ? new Date().getMonth() : 3;
+let calMesSel = new Date().getMonth();
 let calIniciado = false;
 
 function initCalendario() {
@@ -1674,8 +1704,10 @@ function initCalendario() {
   const MESES_IDX_CAL = [0,1,2,3,4,5,6,7,8,9,10,11];
   const ML_CAL = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
   const hoje = new Date();
-  if (hoje.getFullYear()===2026 && hoje.getMonth()>=3) calMesSel = hoje.getMonth();
-  sel.innerHTML = MESES_IDX_CAL.map((m,i)=>
+  const anoBtnsCal = anosDisponiveis().map(y=>
+    `<button onclick="setCalAno(${y})" style="padding:6px 14px;border-radius:20px;border:1px solid var(--border);font-weight:700;background:${y===calAnoSel?'var(--accent)':'var(--surf2)'};color:${y===calAnoSel?'#fff':'var(--muted)'};cursor:pointer;font-size:12px">${y}</button>`).join('') +
+    '<span style="width:1px;background:var(--border);margin:0 4px"></span>';
+  sel.innerHTML = anoBtnsCal + MESES_IDX_CAL.map((m,i)=>
     `<button onclick="setCalMes(${m},this)"
       style="padding:6px 14px;border-radius:20px;border:1px solid var(--border);
       background:${m===calMesSel?'var(--accent)':'var(--surf2)'};
@@ -1685,13 +1717,14 @@ function initCalendario() {
   renderCalendario();
 }
 
+function setCalAno(y) {
+  calAnoSel = y;
+  initCalendario();
+}
+
 function setCalMes(mes, btn) {
   calMesSel = mes;
-  document.querySelectorAll('#cal-mes-sel button').forEach(b=>{
-    b.style.background='var(--surf2)'; b.style.color='var(--muted)';
-  });
-  if(btn){btn.style.background='var(--accent)';btn.style.color='#fff';}
-  renderCalendario();
+  initCalendario();
 }
 
 function renderCalendario() {
@@ -1700,7 +1733,7 @@ function renderCalendario() {
   const ML12   = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
   const MS12   = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
   const DS     = ['D','S','T','Q','Q','S','S'];
-  const ano    = 2026, mes = calMesSel;
+  const ano    = calAnoSel, mes = calMesSel;
   const diasNoMes = new Date(ano, mes+1, 0).getDate();
 
   // Mesmas cores do dashboard principal
@@ -1718,6 +1751,10 @@ function renderCalendario() {
     '18/4/2025':'Sexta-feira Santa','20/6/2025':'Corpus Christi',
     '16/2/2026':'Carnaval','17/2/2026':'Carnaval','18/2/2026':'Quarta-feira de Cinzas',
     '3/4/2026':'Sexta-feira Santa','4/6/2026':'Corpus Christi',
+    '8/2/2027':'Carnaval','9/2/2027':'Carnaval','10/2/2027':'Quarta-feira de Cinzas',
+    '26/3/2027':'Sexta-feira Santa','27/5/2027':'Corpus Christi',
+    '28/2/2028':'Carnaval','29/2/2028':'Carnaval','1/3/2028':'Quarta-feira de Cinzas',
+    '14/4/2028':'Sexta-feira Santa','15/6/2028':'Corpus Christi',
   };
   const isFeriado = (d,m,a) => {
     return feriadosFixos[`${d}/${m+1}`] || feriadosMoveis[`${d}/${m+1}/${a}`] || null;
@@ -1795,12 +1832,12 @@ function renderCalendario() {
       const dtE = new Date(r.dtEntrada+'T12:00:00');
       if (isNaN(dtE)) return;
       const m = dtE.getMonth();
-      if (dtE.getFullYear()===2026) {
+      if (dtE.getFullYear()===ano) {
         resPorMes26[m]++;
         const dtS = new Date(r.dtSaida+'T12:00:00');
         if (!isNaN(dtS)) diariasPorMes26[m] += Math.max(1,Math.round((dtS-dtE)/86400000));
       }
-      if (dtE.getFullYear()===2025) resPorMes25[m]++;
+      if (dtE.getFullYear()===ano-1) resPorMes25[m]++;
     }
   });
 
@@ -1809,7 +1846,7 @@ function renderCalendario() {
   reservas.forEach(r => {
     if (r.tipo==='IN' && r.dtEntrada) {
       const dtE = new Date(r.dtEntrada+'T12:00:00');
-      if (!isNaN(dtE) && dtE.getFullYear()===2025) {
+      if (!isNaN(dtE) && dtE.getFullYear()===ano-1) {
         const dtS = new Date(r.dtSaida+'T12:00:00');
         if (!isNaN(dtS)) diasPorMes25[dtE.getMonth()] += Math.max(1,Math.round((dtS-dtE)/86400000));
       }
@@ -1834,19 +1871,19 @@ function renderCalendario() {
   };
 
   document.getElementById('cal-kpis').innerHTML=[
-    {l:'Reservas', v:nRes, v25:resMes25, delta:deltaStr(resMes25,nRes,''), sub25:resMes25+' em 2025'},
-    {l:'Diárias',  v:diariasMes26+'d', v25:diariasMes25+'d', delta:deltaStr(diariasMes25,diariasMes26,'d'), sub25:diariasMes25+'d em 2025'},
-    {l:'Ocupação', v:txOcup+'%', v25:txOcup25+'%', delta:deltaStr(parseFloat(txOcup25),parseFloat(txOcup),'pp').replace(/[0-9.]+pp/,x=>parseFloat(x).toFixed(1)+'pp'), sub25:txOcup25+'% em 2025'},
+    {l:'Reservas', v:nRes, v25:resMes25, delta:deltaStr(resMes25,nRes,''), sub25:resMes25+' em '+(ano-1)},
+    {l:'Diárias',  v:diariasMes26+'d', v25:diariasMes25+'d', delta:deltaStr(diariasMes25,diariasMes26,'d'), sub25:diariasMes25+'d em '+(ano-1)},
+    {l:'Ocupação', v:txOcup+'%', v25:txOcup25+'%', delta:deltaStr(parseFloat(txOcup25),parseFloat(txOcup),'pp').replace(/[0-9.]+pp/,x=>parseFloat(x).toFixed(1)+'pp'), sub25:txOcup25+'% em '+(ano-1)},
     {l:'FDS', v:txFDS+'%', v25:'—', delta:'', sub25:ocupFDS+'/'+totalFDS+' noites'},
   ].map(k=>`<div style="background:var(--surf);border:1px solid var(--border);border-radius:12px;padding:12px">
     <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px">${k.l}</div>
     <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:4px">
       <div>
-        <div style="font-size:9px;color:var(--muted)">2026</div>
+        <div style="font-size:9px;color:var(--muted)">${ano}</div>
         <div style="font-size:20px;font-weight:700">${k.v}</div>
       </div>
       <div style="text-align:right">
-        <div style="font-size:9px;color:var(--muted)">2025</div>
+        <div style="font-size:9px;color:var(--muted)">${ano-1}</div>
         <div style="font-size:14px;color:var(--muted)">${k.v25}</div>
       </div>
     </div>
@@ -1857,14 +1894,14 @@ function renderCalendario() {
   mk('cal_cv_res',{type:'bar',data:{
     labels:MS12,
     datasets:[
-      {label:'2025',data:diasPorMes25,    backgroundColor:'rgba(240,180,41,.6)',borderRadius:3,borderSkipped:false},
-      {label:'2026',data:diariasPorMes26, backgroundColor:'rgba(52,199,123,.7)', borderRadius:3,borderSkipped:false},
+      {label:String(ano-1),data:diasPorMes25,    backgroundColor:'rgba(240,180,41,.6)',borderRadius:3,borderSkipped:false},
+      {label:String(ano),data:diariasPorMes26, backgroundColor:'rgba(52,199,123,.7)', borderRadius:3,borderSkipped:false},
     ]
   },options:{responsive:true,maintainAspectRatio:false,
     plugins:{
       legend:{labels:{color:'#9CA3AF',boxWidth:10}},
       tooltip:{callbacks:{label:c=>c.raw+' diárias'}},
-      title:{display:true,text:'Diárias por Mês · 2025 vs 2026',color:'#9CA3AF',font:{size:12}}
+      title:{display:true,text:'Diárias por Mês · '+(ano-1)+' vs '+ano,color:'#9CA3AF',font:{size:12}}
     },
     scales:{x:{grid:NL,ticks:{color:'#9CA3AF',font:{size:10}}},y:{grid:GR,ticks:{color:'#9CA3AF'},min:0}}}});
 
@@ -2215,7 +2252,11 @@ function setTab(tab, btn) {
 let gastosData = []; // linhas cruas
 let gastosCarregados = false;
 let gasMesSel = 0; // Jan=0
-const MESES_FECHADOS_26 = 3; // Jan-Mar
+let anoGas = new Date().getFullYear();
+function mesesFechadosGas(){ // meses fechados do ano em análise (fecha no dia 10)
+  const h=new Date(); if(anoGas<h.getFullYear()) return 12; if(anoGas>h.getFullYear()) return 1;
+  const f=h.getDate()>=10?h.getMonth():h.getMonth()-1; return Math.max(1,f);
+}
 const TIPOS_GASTO = ['OPEX','CAPEX'];
 const ML = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
 
@@ -2253,7 +2294,7 @@ function processarGastos(wb) {
     const dt = excelDateToJS(dtRaw);
     if (!dt||isNaN(dt)) return;
     const ano = dt.getFullYear();
-    if (ano!==2025&&ano!==2026) return;
+    if (ano<2025) return;
     const mes = dt.getMonth();
     const val = parseGasto(r[kVal]);
     if (!val) return;
@@ -2520,7 +2561,7 @@ function renderGastosKPIs() {
   const wrap2 = document.getElementById('gastos-kpis-mes');
   if (!wrap1||!wrap2) return;
 
-  const N = 3; // meses fechados Jan-Mar
+  const N = mesesFechadosGas();
   const ML12 = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
 
   // Acumulado Jan-Mar 2026 vs 2025
@@ -2529,11 +2570,11 @@ function renderGastosKPIs() {
   const cats26={}, cats25={};
 
   gastosData.forEach(g=>{
-    if (g.ano===2026&&g.mes<N&&!CATS_OCULTAS.includes(g.cat)) {
+    if (g.ano===anoGas&&g.mes<N&&!CATS_OCULTAS.includes(g.cat)) {
       tot26+=g.val; if(g.tipo==='OPEX')opex26+=g.val; else capex26+=g.val;
       cats26[g.cat]=(cats26[g.cat]||0)+g.val;
     }
-    if (g.ano===2025&&g.mes<N&&!CATS_OCULTAS.includes(g.cat)) {
+    if (g.ano===(anoGas-1)&&g.mes<N&&!CATS_OCULTAS.includes(g.cat)) {
       tot25+=g.val; if(g.tipo==='OPEX')opex25+=g.val; else capex25+=g.val;
       cats25[g.cat]=(cats25[g.cat]||0)+g.val;
     }
@@ -2552,12 +2593,12 @@ function renderGastosKPIs() {
     </div>`;
 
   wrap1.innerHTML =
-    card('Total Jan–Mar',fK(tot26),`Ref 2025: ${fK(tot25)}`,dStr(tot25,tot26)) +
-    card('OPEX',fK(opex26),`Ref 2025: ${fK(opex25)}`,dStr(opex25,opex26)) +
-    card('CAPEX',fK(capex26),`Ref 2025: ${fK(capex25)}`,dStr(capex25,capex26)) +
+    card('Total Jan–Mar',fK(tot26),`Ref ${anoGas-1}: ${fK(tot25)}`,dStr(tot25,tot26)) +
+    card('OPEX',fK(opex26),`Ref ${anoGas-1}: ${fK(opex25)}`,dStr(opex25,opex26)) +
+    card('CAPEX',fK(capex26),`Ref ${anoGas-1}: ${fK(capex25)}`,dStr(capex25,capex26)) +
     card('Top 3 gastos',
       top3Cat26.map((x,i)=>`<div style="font-size:12px;margin-top:${i?2:0}px"><span style="color:var(--muted)">${i+1}.</span> ${x[0]}</div>`).join('')||'—',
-      top3Cat26.map(x=>fK(x[1])).join(' · ')||'Jan–Mar 2026','');
+      top3Cat26.map(x=>fK(x[1])).join(' · ')||'Jan–'+ML12[N-1]+' '+anoGas,'');
 
   // KPIs do mês selecionado
   renderGastosKPIsMes();
@@ -2573,8 +2614,8 @@ function renderGastosKPIsMes() {
   let tot26m=0,tot25m=0;
   const cats26m={};
   gastosData.forEach(g=>{
-    if (g.ano===2026&&g.mes===mes&&!CATS_OCULTAS.includes(g.cat)) { tot26m+=g.val; cats26m[g.cat]=(cats26m[g.cat]||0)+g.val; }
-    if (g.ano===2025&&g.mes===mes&&!CATS_OCULTAS.includes(g.cat)) tot25m+=g.val;
+    if (g.ano===anoGas&&g.mes===mes&&!CATS_OCULTAS.includes(g.cat)) { tot26m+=g.val; cats26m[g.cat]=(cats26m[g.cat]||0)+g.val; }
+    if (g.ano===(anoGas-1)&&g.mes===mes&&!CATS_OCULTAS.includes(g.cat)) tot25m+=g.val;
   });
 
   const top3m = Object.entries(cats26m).sort((a,b)=>b[1]-a[1]).slice(0,3);
@@ -2589,15 +2630,42 @@ function renderGastosKPIsMes() {
     </div>`;
 
   wrap2.innerHTML = `
-    <div style="font-size:10px;color:var(--muted);font-weight:600;letter-spacing:.05em;grid-column:1/-1;margin-bottom:-4px">MÊS SELECIONADO · ${ML12[mes].toUpperCase()}/2026</div>` +
+    <div style="font-size:10px;color:var(--muted);font-weight:600;letter-spacing:.05em;grid-column:1/-1;margin-bottom:-4px">MÊS SELECIONADO · ${ML12[mes].toUpperCase()}/${anoGas}</div>` +
     card('Total do mês', fK(tot26m), `Ref ${ML12[mes]}/25: ${fK(tot25m)}`) +
-    card('Δ vs 2025', `<span style="color:${deltaClr}">${delta>=0?'+':''}${fK(delta)}</span>`, delta>0?'Acima do ano anterior':'Abaixo do ano anterior') +
+    card('Δ vs '+(anoGas-1), `<span style="color:${deltaClr}">${delta>=0?'+':''}${fK(delta)}</span>`, delta>0?'Acima do ano anterior':'Abaixo do ano anterior') +
     card('Top 3 categorias',
       top3m.map((x,i)=>`<div style="font-size:11px;margin-top:${i?2:0}px"><span style="color:var(--muted)">${i+1}.</span> ${x[0]}</div>`).join('')||'—',
       top3m.map(x=>fK(x[1])).join(' · ')||'—');
 }
 
+function setGasAno(y) {
+  anoGas = y;
+  renderGastos();
+}
+
+function gasAtualizaRotulosAno() {
+  const N = mesesFechadosGas();
+  const MN = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+  const t = `Jan–${MN[N-1]} ${anoGas} vs ${anoGas-1}`;
+  ['gas-acum-lbl'].forEach(id=>{ const e=document.getElementById(id); if(e) e.textContent=t; });
+  const v=document.getElementById('gas-vs-lbl'); if(v) v.textContent=`${anoGas-1} vs ${anoGas}`;
+  // seletor de ano
+  const mesSelEl = document.getElementById('gastos-mes-sel');
+  if (mesSelEl) {
+    let box = document.getElementById('gastos-ano-sel');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'gastos-ano-sel';
+      box.style.cssText = 'display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap';
+      mesSelEl.parentNode.insertBefore(box, mesSelEl);
+    }
+    box.innerHTML = anosDisponiveis().filter(y=>y<=anoCorrente()).map(y=>
+      `<button onclick="setGasAno(${y})" style="padding:6px 14px;border-radius:20px;border:1px solid var(--border);font-weight:700;background:${y===anoGas?'var(--accent)':'var(--surf2)'};color:${y===anoGas?'#fff':'var(--muted)'};cursor:pointer;font-size:12px">${y}</button>`).join('');
+  }
+}
+
 function renderGastos() {
+  gasAtualizaRotulosAno();
   renderGastosKPIs();
   renderGastosMenusal();
   renderGastosCat();
@@ -2605,18 +2673,18 @@ function renderGastos() {
 }
 
 function renderGastosMenusal() {
-  const opex25 = agregarPorMes(2025,'OPEX');
-  const capex25 = agregarPorMes(2025,'CAPEX');
-  const opex26 = agregarPorMes(2026,'OPEX');
-  const capex26 = agregarPorMes(2026,'CAPEX');
+  const opex25 = agregarPorMes(anoGas-1,'OPEX');
+  const capex25 = agregarPorMes(anoGas-1,'CAPEX');
+  const opex26 = agregarPorMes(anoGas,'OPEX');
+  const capex26 = agregarPorMes(anoGas,'CAPEX');
 
   mk('cr_gastos_mensal', {type:'bar', data:{
     labels: ML,
     datasets:[
-      {label:'OPEX 2025', data:opex25, backgroundColor:'rgba(240,180,41,.6)', stack:'2025', borderRadius:3},
-      {label:'CAPEX 2025',data:capex25,backgroundColor:'rgba(240,180,41,.3)', stack:'2025', borderRadius:3},
-      {label:'OPEX 2026', data:opex26, backgroundColor:'rgba(52,199,123,.7)',  stack:'2026', borderRadius:3},
-      {label:'CAPEX 2026',data:capex26,backgroundColor:'rgba(52,199,123,.35)', stack:'2026', borderRadius:3},
+      {label:'OPEX '+(anoGas-1), data:opex25, backgroundColor:'rgba(240,180,41,.6)', stack:'ant', borderRadius:3},
+      {label:'CAPEX '+(anoGas-1),data:capex25,backgroundColor:'rgba(240,180,41,.3)', stack:'ant', borderRadius:3},
+      {label:'OPEX '+anoGas, data:opex26, backgroundColor:'rgba(52,199,123,.7)',  stack:'atu', borderRadius:3},
+      {label:'CAPEX '+anoGas,data:capex26,backgroundColor:'rgba(52,199,123,.35)', stack:'atu', borderRadius:3},
     ]
   }, options:{responsive:true,maintainAspectRatio:false,
     plugins:{legend:{labels:{color:'#9CA3AF',boxWidth:10}},
@@ -2637,12 +2705,12 @@ function renderGastosCat() {
     ).join('');
   }
 
-  const d26 = agregarGastos(2026, gasMesSel);
+  const d26 = agregarGastos(anoGas, gasMesSel);
 
   // Agregar diretamente do gastosData para evitar problemas com agregarGastos
   const totPorCat = {};
   gastosData.forEach(g => {
-    if (g.ano !== 2026) return;
+    if (g.ano !== anoGas) return;
     if (g.mes !== gasMesSel) return;
     if (!g.cat || !g.cat.trim()) return;
     if (CATS_OCULTAS.includes(g.cat.trim())) return;
@@ -2682,7 +2750,7 @@ function renderGastosCat() {
   mk('cr_gastos_cat', {type:'bar', data:{
     labels,
     datasets:[{
-      label:'2026',
+      label:String(anoGas),
       data,
       backgroundColor: labels.map(()=>'rgba(52,199,123,.8)'),
       borderRadius: 4,
@@ -2715,21 +2783,21 @@ function renderGastosTabela() {
   if (!wrap) return;
 
   // Acumulado Jan-Mar 2026 e 2025
-  const d26acc = agregarGastos(2026, null); // todos meses
-  const d25acc = agregarGastos(2025, null);
+  const d26acc = agregarGastos(anoGas, null); // todos meses
+  const d25acc = agregarGastos(anoGas-1, null);
 
   // Filtrar Jan-Mar 2026
   const d26jm = {};
-  for(let m=0;m<MESES_FECHADOS_26;m++){
-    const g = agregarGastos(2026,m);
+  for(let m=0;m<mesesFechadosGas();m++){
+    const g = agregarGastos(anoGas,m);
     Object.entries(g).forEach(([c,v])=>{
       if(!d26jm[c]) d26jm[c]={OPEX:0,CAPEX:0};
       d26jm[c].OPEX+=v.OPEX||0; d26jm[c].CAPEX+=v.CAPEX||0;
     });
   }
   const d25jm = {};
-  for(let m=0;m<MESES_FECHADOS_26;m++){
-    const g = agregarGastos(2025,m);
+  for(let m=0;m<mesesFechadosGas();m++){
+    const g = agregarGastos(anoGas-1,m);
     Object.entries(g).forEach(([c,v])=>{
       if(!d25jm[c]) d25jm[c]={OPEX:0,CAPEX:0};
       d25jm[c].OPEX+=v.OPEX||0; d25jm[c].CAPEX+=v.CAPEX||0;
@@ -2737,8 +2805,8 @@ function renderGastosTabela() {
   }
 
   // Por mês 2026
-  const porMes = ML.slice(0,12).map((_,m)=>agregarGastos(2026,m));
-  const porMes25= ML.slice(0,12).map((_,m)=>agregarGastos(2025,m));
+  const porMes = ML.slice(0,12).map((_,m)=>agregarGastos(anoGas,m));
+  const porMes25= ML.slice(0,12).map((_,m)=>agregarGastos(anoGas-1,m));
 
   // Categorias únicas ordenadas por acumulado Jan-Mar 2026
   const cats = [...new Set([...Object.keys(d26jm),...Object.keys(d25jm)])];
@@ -2758,7 +2826,7 @@ function renderGastosTabela() {
 
   // Cabeçalho — apenas meses com dados em 2026
   const mesesAtivos = ML.map((_,i)=>i).filter(i=>{
-    return gastosData.some(g=>g.ano===2026&&g.mes===i);
+    return gastosData.some(g=>g.ano===anoGas&&g.mes===i);
   });
 
   let html = `<table class="gtbl"><thead><tr>
@@ -2797,8 +2865,8 @@ function renderGastosTabela() {
     <td style="color:var(--muted)"><strong>${fK(totJm25)}</strong></td>
     <td>${deltaFmt(totJm25,totJm26)}</td>`;
   mesesAtivos.forEach(m=>{
-    const tot26m = gastosData.filter(g=>g.ano===2026&&g.mes===m).reduce((s,g)=>s+g.val,0);
-    const tot25m = gastosData.filter(g=>g.ano===2025&&g.mes===m).reduce((s,g)=>s+g.val,0);
+    const tot26m = gastosData.filter(g=>g.ano===anoGas&&g.mes===m).reduce((s,g)=>s+g.val,0);
+    const tot25m = gastosData.filter(g=>g.ano===(anoGas-1)&&g.mes===m).reduce((s,g)=>s+g.val,0);
     html+=`<td><strong>${fK(tot26m)}</strong></td><td style="color:var(--muted)"><strong>${fK(tot25m)}</strong></td><td>${deltaFmt(tot25m,tot26m)}</td>`;
   });
   html+=`</tr></tbody></table>`;
@@ -3343,7 +3411,7 @@ function processarGastosJSON_ops(dados) {
     const tipo = String(g.tipo||'').trim();
     if (!TIPOS_GASTO.includes(tipo)) return;
     const ano = parseInt((g.data||'').slice(0,4));
-    if (ano!==2025&&ano!==2026) return;
+    if (ano<2025) return;
     const mes = parseInt((g.data||'').slice(5,7))-1;
     if (isNaN(mes)||mes<0||mes>11) return;
     const val = parseFloat(g.valor)||0;
@@ -3416,7 +3484,7 @@ function processarVendasJSON(dados) {
     const dtE = new Date(entradaIso+'T12:00:00');
     const dtS = new Date(saidaIso  +'T12:00:00');
     const ano = dtE.getFullYear();
-    if (ano !== 2026 && ano !== 2025) return;
+    if (ano < 2025) return;
     const chale = String(r.chale||'').trim();
     if (!CHALES.includes(chale)) return;
     const nome = String(r.hospede||'').trim();
@@ -3507,7 +3575,7 @@ function processarVendasJSON(dados) {
       else if (diaS)    { tipo='CAFÉ + OUT'; horario='12h'; qtdCafe=pax; }
       else              { tipo='CAFÉ'; horario='Confirmar'; qtdCafe=pax; }
 
-      if (ano === 2026 || ano === 2025) {
+      if (ano >= 2025) {
         // Remover entrada duplicada do Excel (mesmo chalé + dateKey + hóspede parecido)
         const dupIdx = reservas.findIndex(x =>
           x.dateKey === dateKey &&

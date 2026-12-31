@@ -17,6 +17,8 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
+html[data-theme="light"]{filter:invert(1) hue-rotate(180deg)}
+html[data-theme="light"] img,html[data-theme="light"] .no-invert{filter:invert(1) hue-rotate(180deg)}
 :root{
   --bg:#0F1117;--surf:#1a1d27;--surf2:#22263a;--border:#2d3250;
   --sticky-bg1:#1a1d27;--sticky-bg2:#22263a;
@@ -319,10 +321,7 @@ table.gtbl tr.total-row{font-weight:700;background:rgba(255,255,255,.03)}
   <div style="margin-left:auto;display:flex;align-items:center;gap:10px">
     <div id="btn-log" onclick="abrirLog()" style="display:none;cursor:pointer;font-size:11px;color:var(--muted);background:var(--surf2);padding:4px 10px;border-radius:8px;border:1px solid var(--border)">📋 Log de acesso</div>
     <div id="btn-reload-res" onclick="recarregarReservas()" style="cursor:pointer;font-size:11px;color:var(--muted);background:var(--surf2);padding:4px 10px;border-radius:8px;border:1px solid var(--border)" title="Recarregar reservas do Dropbox">🔄 Atualizar</div>
-    <button class="wn-trigger" onclick="wnAbrir(true)">
-      <div class="wn-trigger-dot" id="wn-ops-dot"></div>
-      🎉 Novidades
-    </button>
+    <button class="wn-trigger" id="btn-tema" onclick="alternarTema()" title="Alternar entre fundo escuro e claro">🌓 Tema</button>
     <div class="header-status" id="status-bar">Aguardando...</div>
   </div>
 </header>
@@ -613,6 +612,15 @@ table.gtbl tr.total-row{font-weight:700;background:rgba(255,255,255,.03)}
 </div>
 
 <script>
+// ── Tema claro/escuro (lembra a escolha neste aparelho) ──
+(function(){ try{ if(localStorage.getItem('hsa_ops_tema')==='claro') document.documentElement.setAttribute('data-theme','light'); }catch(e){} })();
+function alternarTema(){
+  const claro = document.documentElement.getAttribute('data-theme')==='light';
+  if (claro) document.documentElement.removeAttribute('data-theme');
+  else document.documentElement.setAttribute('data-theme','light');
+  try{ localStorage.setItem('hsa_ops_tema', claro?'escuro':'claro'); }catch(e){}
+}
+
 // ═══════════════════════════════════════════════════════
 // CONFIG
 // ═══════════════════════════════════════════════════════
@@ -1173,8 +1181,10 @@ function renderGrade() {
           }
           // CHECK-IN: pagamentos
           if (isIn) {
+            const anoEntrada = parseInt(res.dtEntrada.split('-')[0])||0;
             const mesEntrada = parseInt(res.dtEntrada.split('-')[1])||0;
-            const isMaioEmDiante = mesEntrada >= 5;
+            // Checklist de pagamentos vale a partir de mai/2026 (inclui 2027 em diante)
+            const isMaioEmDiante = anoEntrada > 2026 || (anoEntrada === 2026 && mesEntrada >= 5);
             if (isMaioEmDiante) {
               const ck = apagar[aKey]||{};
               // Verificar se hospedagem está marcada como "Pago" na planilha
